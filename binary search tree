@@ -1,0 +1,133 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node *left, *right;
+
+    Node(int v) {
+        data = v;
+        left = right = NULL;
+    }
+};
+
+// Insert
+Node* insert(Node* root, int v) {
+    if (!root) return new Node(v);
+
+    if (v < root->data)
+        root->left = insert(root->left, v);
+    else
+        root->right = insert(root->right, v);
+
+    return root;
+}
+
+// Search
+bool search(Node* root, int key) {
+    if (!root) return false;
+    if (root->data == key) return true;
+
+    return key < root->data ?
+           search(root->left, key) :
+           search(root->right, key);
+}
+
+// Minimum
+Node* minValue(Node* root) {
+    while (root->left)
+        root = root->left;
+
+    return root;
+}
+
+// Maximum
+Node* maxValue(Node* root) {
+    while (root->right)
+        root = root->right;
+
+    return root;
+}
+
+// Inorder
+void inorder(Node* root) {
+    if (root) {
+        inorder(root->left);
+        cout << root->data << " ";
+        inorder(root->right);
+    }
+}
+
+// Postorder
+void postorder(Node* root) {
+    if (root) {
+        postorder(root->left);
+        postorder(root->right);
+        cout << root->data << " ";
+    }
+}
+
+// Delete
+Node* deleteNode(Node* root, int key) {
+
+    if (!root) return root;
+
+    if (key < root->data)
+        root->left = deleteNode(root->left, key);
+
+    else if (key > root->data)
+        root->right = deleteNode(root->right, key);
+
+    else {
+
+        // No child
+        if (!root->left && !root->right) {
+            delete root;
+            return NULL;
+        }
+
+        // One child
+        if (!root->left) return root->right;
+        if (!root->right) return root->left;
+
+        // Two children
+        Node* temp = minValue(root->right);
+        root->data = temp->data;
+        root->right = deleteNode(root->right, temp->data);
+    }
+
+    return root;
+}
+
+int main() {
+
+    Node* root = NULL;
+
+    // Insert values
+    int arr[] = {43,18,74,7,10,11,54,50,78};
+
+    for (int x : arr)
+        root = insert(root, x);
+
+    cout << "Inorder: ";
+    inorder(root);
+
+    cout << "\nPostorder: ";
+    postorder(root);
+
+    cout << "\nSearch 54: ";
+    cout << (search(root,54) ? "Found" : "Not Found");
+
+    cout << "\nMin: " << minValue(root)->data;
+    cout << "\nMax: " << maxValue(root)->data;
+
+    // Delete examples
+    root = deleteNode(root,11); // leaf
+    root = deleteNode(root,10); // one child
+    root = deleteNode(root,18); // two children
+
+    cout << "\nAfter Deletion: ";
+    inorder(root);
+
+    return 0;
+}
